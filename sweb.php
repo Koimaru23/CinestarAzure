@@ -7,6 +7,7 @@
   $longitud = count( $parametros );
   
   if ( $parametros[0] == "participacion" && $longitud > 1  ) getParticipacion();
+  if ( $parametros[0] == "actas" && $longitud > 1  ) getActas();
 
   function getParticipacion() {
     global $_SQL;
@@ -23,6 +24,19 @@
     if ( $_SQL != "" ) getRegistros();
   }
   
+  function getActas() {
+    global $_SQL;
+    global $parametros;
+    global $longitud;
+
+    if ( $longitud == 2 && $parametros[1] == "ubigeo" ) $_SQL = "call sp_getDepartamentos(1,25)";
+    if ( $longitud == 3 && $parametros[1] == "numero" ) $_SQL = "call sp_getGrupoVotacion('$parametros[2]')";
+    if ( $longitud == 3 && $parametros[1] == "ubigeo" ) $_SQL = "call sp_getProvinciasByDepartamento('$parametros[2]')";
+    if ( $longitud == 4 && $parametros[1] == "ubigeo" ) $_SQL = "call sp_getDistritosByProvincia('$parametros[3]')";
+
+    if ( $_SQL != "" ) getRegistros();
+  }
+
   function isDPD( $detalle, $DPD ) {
     global $_SQL;
 

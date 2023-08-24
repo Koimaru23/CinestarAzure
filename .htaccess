@@ -2,22 +2,4 @@ Options +FollowSymLinks
 Options All -Indexes
 
 RewriteEngine On
-
-#/participacion
-RewriteRule ^(\w+)$ sweb.php?id=$1
-
-#/participacion/Nacional
-#/actas/ubigeo
-RewriteRule ^(\w+)/(\w+)$ sweb.php?id=$1/$2
-
-#/participacion/Nacional/Departamento
-#/actas/numero/000001
-#/actas/ubigeo/Departamento
-RewriteRule ^(\w+)/(\w+)/(\w+)$ sweb.php?id=$1/$2/$3
-
-#/participacion/Nacional/Departamento/Provincia
-#/actas/ubigeo/Departamento/Provincia
-RewriteRule ^(\w+)/(\w+)/(\w+)/(\w+)$ sweb.php?id=$1/$2/$3/$4
-
-#/participacion/Nacional/Departamento/Provincia/Distrito
-RewriteRule ^(\w+)/(\w+)/(\w+)/(\w+)/(\w+)$ sweb.php?id=$1/$2/$3/$4/$5
+RewriteRule ^(.*)$ sweb.php?%{QUERY_STRING} [L,NC]

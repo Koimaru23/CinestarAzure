@@ -1,13 +1,19 @@
 <?php
+
   include('db.php');
-    BaseDatos('localhost','root','','onpe');
+  BaseDatos('localhost','root','','onpe');
+
+  $parametros = $_SERVER['REQUEST_URI'];
+  $parametros = str_replace("%20", " ", $parametros);
+  $parametros = explode("/",$parametros);
+  $parametros = array_slice($parametros,2);
   
-  if ( isset( $_GET["id"] ) ) $id  = $_GET["id"];
-  $parametros = explode("/",$id);
   $longitud = count( $parametros );
-  
-  if ( $parametros[0] == "participacion" && $longitud > 1  ) getParticipacion();
-  if ( $parametros[0] == "actas" && $longitud > 1  ) getActas();
+
+  if ( $longitud > 1 )
+    if ( $parametros[0] == "participacion" ) getParticipacion();
+    else if ( $parametros[0] == "actas" && $parametros[1] == "ubigeo" ) getActasUbigeo();
+    else if ( $parametros[0] == "actas" && $parametros[1] == "numero" && $longitud == 3 ) getActasNumero();
 
   function getParticipacion() {
     global $_SQL;
@@ -15,26 +21,38 @@
     global $longitud;
 
     $bDPD = $parametros[1] == "Nacional" || $parametros[1] == "Extranjero";
-  
+
     if ( $longitud == 2 )
       $_SQL = $parametros[1] == "Nacional" ? "call sp_getVotos(1,25)" : ( $parametros[1] == "Extranjero" ? "call sp_getVotos(26,30)" : "" );
     elseif ( $longitud == 3 ) $_SQL = $bDPD ? "call sp_getVotosDepartamento('$parametros[2]')" : "";
     elseif ( $longitud == 4 ) $_SQL = $bDPD && isDPD( $parametros[2], "Departamento" ) ? "call sp_getVotosProvincia('$parametros[3]')" : "";
 
-    if ( $_SQL != "" ) getRegistros();
+    getRegistros();
   }
-  
-  function getActas() {
+
+  function getActasUbigeo() {
     global $_SQL;
     global $parametros;
     global $longitud;
 
-    if ( $longitud == 2 && $parametros[1] == "ubigeo" ) $_SQL = "call sp_getDepartamentos(1,25)";
-    if ( $longitud == 3 && $parametros[1] == "numero" ) $_SQL = "call sp_getGrupoVotacion('$parametros[2]')";
-    if ( $longitud == 3 && $parametros[1] == "ubigeo" ) $_SQL = "call sp_getProvinciasByDepartamento('$parametros[2]')";
-    if ( $longitud == 4 && $parametros[1] == "ubigeo" ) $_SQL = "call sp_getDistritosByProvincia('$parametros[3]')";
+    switch ( $longitud ) {
+      case 2 : $_SQL = "call sp_getDepartamentos(1,25)"; break;
+      case 3 : $_SQL = "call sp_getProvinciasByDepartamento('$parametros[2]')"; break;
+      case 4 : $_SQL = "call sp_getDistritosByProvincia('$parametros[3]')"; break;
+      case 5 : $_SQL = "call sp_getLocalesVotacionByDistrito('$parametros[3]','$parametros[4]')"; break;
+      case 6 : $_SQL = "call sp_getGruposVotacionByProvinciaDistritoLocal('$parametros[3]','$parametros[4]','$parametros[5]')"; break;
+      case 7 : $_SQL = "call sp_getGrupoVotacionByProvinciaDistritoLocalGrupo('$parametros[2]','$parametros[3]','$parametros[4]','$parametros[5]','$parametros[6]')"; break;
+    }
 
-    if ( $_SQL != "" ) getRegistros();
+    getRegistros();
+  }
+
+  function getActasNumero() {
+    global $_SQL;
+    global $parametros;
+
+    $_SQL = "call sp_getGrupoVotacion('$parametros[2]')";
+    getRegistros();
   }
 
   function isDPD( $detalle, $DPD ) {

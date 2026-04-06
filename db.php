@@ -28,7 +28,7 @@
 		global $cn;
 		global $_SQL;
 
-		mysqli_query( $cn, $_SQL );
+		return mysqli_query( $cn, $_SQL );
 	}
 
 	function getRegistros() {
@@ -46,7 +46,7 @@
 			}			
 		}
 
-		echo json_encode( $data, JSON_UNESCAPED_UNICODE );
+		return $data;
 	}
 
 	function getCampo() {

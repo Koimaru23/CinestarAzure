@@ -1,7 +1,7 @@
 <?php
-
   include('db.php');
   BaseDatos('localhost','root','','onpe');
+  //BaseDatos('srv1467.hstgr.io','u719737586_onpe','Senati2024@','u719737586_onpe');
 
   $parametros = $_SERVER['REQUEST_URI'];
   $parametros = str_replace("%20", " ", $parametros);
@@ -27,7 +27,11 @@
     elseif ( $longitud == 3 ) $_SQL = $bDPD ? "call sp_getVotosDepartamento('$parametros[2]')" : "";
     elseif ( $longitud == 4 ) $_SQL = $bDPD && isDPD( $parametros[2], "Departamento" ) ? "call sp_getVotosProvincia('$parametros[3]')" : "";
 
-    getRegistros();
+    $data = getRegistros();
+		$success = count( $data ) > 0 ? true : false;
+		$message = $success ? "Registros encontrados" : "Registros no encontrados";
+
+    echo getJSON($success, $data, $message);
   }
 
   function getActasUbigeo() {
@@ -36,15 +40,21 @@
     global $longitud;
 
     switch ( $longitud ) {
-      case 2 : $_SQL = "call sp_getDepartamentos(1,25)"; break;
-      case 3 : $_SQL = "call sp_getProvinciasByDepartamento('$parametros[2]')"; break;
-      case 4 : $_SQL = "call sp_getDistritosByProvincia('$parametros[3]')"; break;
-      case 5 : $_SQL = "call sp_getLocalesVotacionByDistrito('$parametros[3]','$parametros[4]')"; break;
-      case 6 : $_SQL = "call sp_getGruposVotacionByProvinciaDistritoLocal('$parametros[3]','$parametros[4]','$parametros[5]')"; break;
-      case 7 : $_SQL = "call sp_getGrupoVotacionByProvinciaDistritoLocalGrupo('$parametros[2]','$parametros[3]','$parametros[4]','$parametros[5]','$parametros[6]')"; break;
+      case 3 : if ( $parametros[2] == "Peru" ) $_SQL =  "call sp_getDepartamentos(1,25)";
+                else $_SQL = "call sp_getDepartamentos(26,30)";
+                break;
+      case 4 : $_SQL = "call sp_getProvinciasByDepartamento('$parametros[3]')"; break;
+      case 5 : $_SQL = "call sp_getDistritosByProvincia('$parametros[4]')"; break;
+      case 6 : $_SQL = "call sp_getLocalesVotacionByDistrito('$parametros[4]','$parametros[5]')"; break;
+      case 7 : $_SQL = "call sp_getGruposVotacionByProvinciaDistritoLocal('$parametros[4]','$parametros[5]','$parametros[6]')"; break;
+      case 8 : $_SQL = "call sp_getGrupoVotacionByProvinciaDistritoLocalGrupo('$parametros[3]','$parametros[4]','$parametros[5]','$parametros[6]','$parametros[7]')"; break;
     }
 
-    getRegistros();
+    $data = getRegistros();
+		$success = count( $data ) > 0 ? true : false;
+		$message = $success ? "Registros encontrados" : "Registros no encontrados";
+
+    echo getJSON($success, $data, $message);
   }
 
   function getActasNumero() {
@@ -52,7 +62,12 @@
     global $parametros;
 
     $_SQL = "call sp_getGrupoVotacion('$parametros[2]')";
-    getRegistros();
+    
+    $data = getRegistros();
+		$success = count( $data ) > 0 ? true : false;
+		$message = $success ? "Registros encontrados" : "Registros no encontrados";
+
+    echo getJSON($success, $data, $message);
   }
 
   function isDPD( $detalle, $DPD ) {
@@ -61,6 +76,12 @@
     if ( $DPD == "Departamento" ) $_SQL = "call sp_isDepartamento('$detalle')";
     else if ( $DPD == "Provincia" ) $_SQL = "call sp_isProvincia('$detalle')";
     return getCampo();
+  }
+
+  function getJSON( $success, $data, $message ) {
+    $json = array("success" => $success, "data" => $success ? $data : null, "message" => $message );
+
+		return json_encode( $json, JSON_UNESCAPED_UNICODE );
   }
 
 ?>

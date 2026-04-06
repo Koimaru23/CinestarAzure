@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDVFSjxbiqtujsngHguWxa0sbib6n9xxgM",
+            authDomain: "onpefirebase-f55db.firebaseapp.com",
+            projectId: "onpefirebase-f55db",
+            storageBucket: "onpefirebase-f55db.firebasestorage.app",
+            messagingSenderId: "423553665148",
+            appId: "1:423553665148:web:f3af8749785cd082e921f9",
+            measurementId: "G-EK10270Q32"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const setNacional = async () => {
+            const data = await fetch('http://localhost/onpe_sweb_php/participacion/Nacional');
+            const nacional = await data.json()
+
+            nacional.data.forEach(nacional => {
+                addDoc(collection(db, 'nacional'), nacional)
+            })
+        }
+        const setExtranjero = async () => {
+            const data = await fetch('http://localhost/onpe_sweb_php/participacion/Extranjero');
+            const extranjero = await data.json()
+
+            extranjero.data.forEach(extranjero => {
+                addDoc(collection(db, 'extranjero'), extranjero)
+            })
+
+        }
+        setExtranjero()
+        setNacional()
+
+    </script>
+
+</body>
+
+</html>
+
+
+
